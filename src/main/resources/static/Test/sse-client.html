@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSE 客户端测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .controls {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 14px;
+        }
+        .btn-connect { background-color: #4CAF50; }
+        .btn-close { background-color: #f44336; }
+        
+        #messages {
+            border: 1px solid #ddd;
+            background-color: #fafafa;
+            padding: 15px;
+            min-height: 300px;
+            max-height: 500px;
+            overflow-y: auto;
+            white-space: pre-wrap; /* 保持换行 */
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+        }
+        .log-entry {
+            margin-bottom: 5px;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>SSE 客户端测试1 (EventSource)</h1>
+    
+    <div class="controls">
+        <button class="btn-connect" onclick="connectSSE()">建立连接</button>
+        <button class="btn-close" onclick="closeSSE()">关闭连接</button>
+    </div>
+
+    <div id="messages">
+        等待连接...
+    </div>
+</div>
+
+<script>
+    let source = null;
+    // 每次页面刷新时动态生成唯一的 userId
+    let userId = 'user_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    const messagesDiv = document.getElementById('messages');
+
+    // 建立连接函数
+    function connectSSE() {
+        // 如果已有连接，先关闭
+        if (source) {
+            closeSSE();
+        }
+
+        if (window.EventSource) {
+            // 创建一个 EventSource 对象，建立 SSE 连接
+            // 注意：这里替换为您后端的实际接口地址
+            source = new EventSource('http://localhost:8080/sse/connect?userId=' + userId);
+
+            // 建立连接成功，则会触发 open 事件
+            source.addEventListener('open', function(e) {
+                console.log('建立连接成功...');
+                appendMessage('✅ 建立连接成功...');
+            }, false);
+
+            // 客户端接收到服务器发来的消息时，会触发 message 事件
+            source.addEventListener('message', function(e) {
+                var msg = e.data;
+                appendMessage('📩 ' + msg);
+            }, false);
+
+            // 监听 add 事件（用于流式输出）
+            source.addEventListener('add', function(e) {
+                var msg = e.data;
+                appendMessage('➕ ' + msg);
+            }, false);
+
+            // 错误处理
+            source.addEventListener('error', function(e) {
+                if (e.target.readyState === EventSource.CLOSED) {
+                    appendMessage('🔴 连接已关闭');
+                } else {
+                    appendMessage('⚠️ 连接错误...');
+                }
+            }, false);
+
+        } else {
+            console.log('您的浏览器不支持 SSE');
+            appendMessage('❌ 您的浏览器不支持 SSE');
+        }
+    }
+
+    // 关闭连接函数
+    function closeSSE() {
+        if (source) {
+            source.close();
+            source = null;
+            console.log('手动关闭 SSE 连接');
+            appendMessage('🛑 手动关闭 SSE 连接');
+        }
+    }
+
+    // 辅助方法：向页面追加消息
+    function appendMessage(msg) {
+        const entry = document.createElement('div');
+        entry.className = 'log-entry';
+        entry.textContent = msg;
+        messagesDiv.appendChild(entry);
+        // 自动滚动到底部
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+</script>
+
+</body>
+</html>

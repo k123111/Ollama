@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhang.mapper.ChatRecordMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.zhang.bean.ChatRecord">
+        <id column="id" property="id" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="chat_type" property="chatType" jdbcType="VARCHAR"/>
+        <result column="chat_time" property="chatTime" jdbcType="VARCHAR"/>
+        <result column="family_member" property="familyMember" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, content, chat_type, chat_time, family_member
+    </sql>
+
+    <!-- 插入聊天记录 -->
+    <insert id="insert" parameterType="com.zhang.bean.ChatRecord">
+        INSERT INTO chat_record (
+            id,
+            content,
+            chat_type,
+            chat_time,
+            family_member
+        ) VALUES (
+            #{id, jdbcType=VARCHAR},
+            #{content, jdbcType=VARCHAR},
+            #{chatType, jdbcType=VARCHAR},
+            #{chatTime, jdbcType=VARCHAR},
+            #{familyMember, jdbcType=VARCHAR}
+        )
+    </insert>
+
+    <!-- 根据用户ID查询聊天记录列表 -->
+    <select id="selectByFamilyMember" resultMap="BaseResultMap" parameterType="java.lang.String">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM chat_record
+        WHERE family_member = #{familyMember, jdbcType=VARCHAR}
+        ORDER BY chat_time ASC
+    </select>
+
+    <!-- 根据ID查询聊天记录 -->
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.String">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM chat_record
+        WHERE id = #{id, jdbcType=VARCHAR}
+    </select>
+
+    <!-- 更新聊天记录 -->
+    <update id="update" parameterType="com.zhang.bean.ChatRecord">
+        UPDATE chat_record
+        <set>
+            <if test="content != null and content != ''">
+                content = #{content, jdbcType=VARCHAR},
+            </if>
+            <if test="chatType != null and chatType != ''">
+                chat_type = #{chatType, jdbcType=VARCHAR},
+            </if>
+            <if test="chatTime != null and chatTime != ''">
+                chat_time = #{chatTime, jdbcType=VARCHAR},
+            </if>
+            <if test="familyMember != null and familyMember != ''">
+                family_member = #{familyMember, jdbcType=VARCHAR},
+            </if>
+        </set>
+        WHERE id = #{id, jdbcType=VARCHAR}
+    </update>
+
+    <!-- 删除聊天记录 -->
+    <delete id="deleteById" parameterType="java.lang.String">
+        DELETE FROM chat_record
+        WHERE id = #{id, jdbcType=VARCHAR}
+    </delete>
+
+</mapper>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhang.mapper.ChatRecordMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.zhang.bean.ChatRecord">
+        <id column="id" property="id" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="chat_type" property="chatType" jdbcType="VARCHAR"/>
+        <result column="chat_time" property="chatTime" jdbcType="VARCHAR"/>
+        <result column="family_member" property="familyMember" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, content, chat_type, chat_time, family_member
+    </sql>
+
+    <!-- 根据用户ID查询聊天记录列表（自定义方法） -->
+    <select id="selectByFamilyMember" resultMap="BaseResultMap" parameterType="java.lang.String">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM chat_record
+        WHERE family_member = #{familyMember, jdbcType=VARCHAR}
+        ORDER BY chat_time ASC
+    </select>
+
+</mapper>
