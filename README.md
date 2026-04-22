@@ -149,13 +149,11 @@ java -jar target/qwen-doctor-0.0.1-SNAPSHOT.jar
 
 ## 许可证
 
-当前仓库根目录**未提供项目主许可证文件**（如 `LICENSE`）。
+本项目采用 **Apache License 2.0**，详见仓库根目录 `LICENSE` 文件。
 
-仓库中的部分前端静态依赖包含其各自许可证文件，例如：
+此外，仓库中的部分前端静态依赖也包含其各自许可证文件，例如：
 
 - `src/main/resources/static/family-doctor/libs/cherry-markdown/LICENSE`
 - `src/main/resources/static/family-doctor/libs/summernote/LICENSE`
 - `src/main/resources/static/family-doctor/libs/swiper/LICENSE`
-
-如需对外开源发布，建议在仓库根目录新增统一许可证（如 MIT 或 Apache-2.0），并补充第三方依赖许可证说明。
 
